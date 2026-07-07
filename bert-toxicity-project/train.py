@@ -11,7 +11,7 @@ from dataset import ToxicDataset
 # =========================
 print("Loading CSV...")
 
-df = pd.read_csv("/content/bert-toxicity-project/jigsaw_data/train.csv")
+df = pd.read_csv("/content/portfolio-projects/bert-toxicity-project/jigsaw_data/train.csv")
 
 # Use only 10k rows for faster training/testing
 df = df.sample(n=10000, random_state=42)

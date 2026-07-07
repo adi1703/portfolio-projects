@@ -11,7 +11,7 @@ model = ToxicModel().to(device)
 model.load_state_dict(torch.load("toxicity_model.pt", map_location=device))
 model.eval()
 
-def predict(text):
+def predict(text, threshold=0.5):
     inputs = tokenizer(text, return_tensors="pt", truncation=True, padding=True, max_length=128)
     input_ids      = inputs["input_ids"].to(device)
     attention_mask = inputs["attention_mask"].to(device)
@@ -19,14 +19,15 @@ def predict(text):
     with torch.no_grad():
         probs = torch.sigmoid(model(input_ids, attention_mask))[0].cpu().tolist()
 
-    prob_dict  = {LABELS[i]: round(probs[i], 4) for i in range(len(LABELS))}
-    top_class  = max(prob_dict, key=prob_dict.get)
-    top_score  = prob_dict[top_class]
+    prob_dict = {LABELS[i]: round(probs[i], 4) for i in range(len(LABELS))}
+    
+    # Filter out only the labels that meet or exceed your specified threshold
+    detected_labels = [label for label, prob in prob_dict.items() if prob >= threshold]
 
-    return prob_dict, top_class, top_score
+    return prob_dict, detected_labels
 
 # TEST
-probs, top_class, top_score = predict("you are an idiot")
-print("Probabilities:", probs)
-print("Top Class    :", top_class)
-print("Top Score    :", top_score)
+if __name__ == "__main__":
+    probs, detected_labels = predict("you are an idiot", threshold=0.5)
+    print("All Probabilities:", probs)
+    print("Detected Labels  :", detected_labels)
